@@ -123,6 +123,22 @@ No automated test suite is included; verify the pipeline as follows:
 
 ---
 
+## 📏 Measured results
+
+This repo had no measured results. A leakage-free benchmark of the same four architecture families now lives in
+[pneumonia_vs_normal_with_mlflow](https://github.com/MarwanAbdellah/pneumonia_vs_normal_with_mlflow) (one patient-grouped split, the official 624-image test set, 3 seeds, threshold 0.5):
+
+| Model | Test AUROC | Accuracy | Pneumonia recall | Specificity |
+|---|---|---|---|---|
+| alexnet | 0.981 ± 0.004 | 0.923 ± 0.010 | 0.958 ± 0.038 | 0.863 ± 0.037 |
+| densenet121 | 0.984 ± 0.004 | 0.931 ± 0.007 | 0.986 ± 0.008 | 0.838 ± 0.030 |
+| efficientnet | 0.981 ± 0.002 | 0.928 ± 0.009 | 0.980 ± 0.004 | 0.842 ± 0.024 |
+| resnet | 0.983 ± 0.003 | 0.933 ± 0.011 | 0.974 ± 0.013 | 0.865 ± 0.050 |
+
+Mean ± std over seeds. The benchmark uses torchvision `densenet121`, `efficientnet_b0`, `resnet50` and `alexnet`, so it is not identical to the DenseNet-201 mentioned above. All four land at about 0.98 AUROC; the weak spot is specificity (7-20% of normal X-rays flagged as pneumonia).
+
+**Check your data split before trusting any accuracy.** The shared preprocessing notebooks resize every split and augment/oversample NORMAL training images. In the sibling repo's data the resized `train/` folder ended up containing copies of every val/test image, which makes test numbers meaningless. Before training, confirm that no file name or patient ID (`personNNN_...`, `IM-XXXX`) appears in both train and test, and split by patient, not by image.
+
 ## 📁 Project Structure
 
 ```text
