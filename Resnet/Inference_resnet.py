@@ -17,7 +17,7 @@ resnet.fc = nn.Linear(in_features=2048, out_features=1, bias=True)
 
 # Load the trained weights for the model
 try:
-    resnet.load_state_dict(torch.load("Resnet/models/resnet_binary_classification.pth"))
+    resnet.load_state_dict(torch.load("Resnet/models/resnet_binary_classification.pth", map_location=device))
 except Exception as e:
     print(f"Error loading model weights: {e}")
     exit()
@@ -27,18 +27,21 @@ resnet = resnet.to(device)
 
 # Load label encoder for decoding the prediction
 try:
-    label_encoder = joblib.load("Resnet/models/label_encoder.pkl")
+    label_encoder = joblib.load("label_encoder.pkl")
 except Exception as e:
     print(f"Error loading label encoder: {e}")
     exit()
 
 # Inference function
-def inference(img_gray):
+def inference(img):
     transform = transforms.Compose([
-        transforms.Resize((224, 224)),
+        # Same steps as notebooks/Preprocessing/Data_Resizing.ipynb
+        transforms.Grayscale(num_output_channels=1),
+        transforms.Resize((256, 256), interpolation=transforms.InterpolationMode.BICUBIC),
+        transforms.CenterCrop(224),
         transforms.ToTensor()
     ])
-    img_tensor = transform(img_gray).unsqueeze(0).to(device)
+    img_tensor = transform(img).unsqueeze(0).to(device)
 
     resnet.eval()
     with torch.no_grad():
