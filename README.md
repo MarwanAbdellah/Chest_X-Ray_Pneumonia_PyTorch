@@ -125,7 +125,20 @@ No automated test suite is included; verify the pipeline as follows:
 
 ## 📏 Measured results
 
-This repo had no measured results. A leakage-free benchmark of the same four architecture families now lives in
+The training notebooks in this repo report these scores on the 624-image test set:
+
+| Model | Accuracy | Pneumonia recall | Specificity (normal X-rays found) | Macro F1 |
+|---|---|---|---|---|
+| AlexNet | 0.72 | 0.99 | 0.26 | 0.62 |
+| DenseNet-201 | 0.82 | 1.00 | 0.53 | 0.78 |
+| ResNet-50 | 0.81 | 1.00 | 0.50 | 0.77 |
+| EfficientNet | 0.84 | 1.00 | 0.58 | 0.81 |
+
+These models find almost every pneumonia case but wrongly flag 42% to 74% of normal X-rays as pneumonia. Validation used only 16 images, and the train/test overlap described below was not checked for these runs.
+
+### Benchmark in the sibling repo
+
+The scores below are for **different, retrained models**, not the ones in this repo. A leakage-free benchmark of the same four architecture families lives in
 [pneumonia_vs_normal_with_mlflow](https://github.com/MarwanAbdellah/pneumonia_vs_normal_with_mlflow) (one patient-grouped split, the official 624-image test set, 3 seeds, threshold 0.5):
 
 | Model | Test AUROC | Accuracy | Pneumonia recall | Specificity |
